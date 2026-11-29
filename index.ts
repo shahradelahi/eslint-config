@@ -1,32 +1,44 @@
 import eslint from '@eslint/js';
-import type { TSESLint } from '@typescript-eslint/utils';
-import tseslint, { type ConfigWithExtends } from 'typescript-eslint';
+import { type Config, defineConfig as eslintDefineConfig, globalIgnores } from 'eslint/config';
+import tseslint from 'typescript-eslint';
 
-const DEFAULT_CONFIG = tseslint.config(
-   eslint.configs.recommended,
-   ...tseslint.configs.recommended,
-   {
-     name: '@shahrad/eslint-config/rules',
-     rules: {
-       '@typescript-eslint/semi': 'off',
-       '@typescript-eslint/no-explicit-any': 'off',
-       '@typescript-eslint/no-unused-expressions': ['off', { allowShortCircuit: true }],
-       '@typescript-eslint/no-unused-vars': [
-         'off',
-         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
-       ],
-     },
-   }
+type DefineConfigArgs = Parameters<typeof eslintDefineConfig>;
+type DefineConfigReturn = ReturnType<typeof eslintDefineConfig>;
+
+const DEFAULT_CONFIG = eslintDefineConfig(
+  eslint.configs.recommended,
+  tseslint.configs.recommended,
+  {
+    name: '@shahrad/eslint-config/rules',
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unused-expressions': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+    },
+  }
 );
 
-export function defineConfig(...configs: InfiniteDepthConfigWithExtends[]): ConfigArray {
-  return tseslint.config(...DEFAULT_CONFIG, ...configs);
+/**
+ * Creates a flat ESLint configuration extending the base JS and TypeScript rules.
+ *
+ * @param configs - Additional ESLint flat config entries to merge.
+ * @returns Merged ESLint flat config array.
+ *
+ * @example
+ * ```js
+ * import { defineConfig, globalIgnores } from '@shahrad/eslint-config';
+ *
+ * export default defineConfig(globalIgnores(['dist/**']), {
+ *   rules: {
+ *     'no-console': 'error',
+ *   },
+ * });
+ * ```
+ */
+export function defineConfig(...configs: DefineConfigArgs): DefineConfigReturn {
+  return eslintDefineConfig(...DEFAULT_CONFIG, ...configs);
 }
 
-// -- Types ---------------------------
+export { globalIgnores };
 
-export type InfiniteDepthConfigWithExtends = ConfigWithExtends | InfiniteDepthConfigWithExtends[];
-
-export type ConfigArray = TSESLint.FlatConfig.ConfigArray;
-
-export type { ConfigWithExtends } from 'typescript-eslint';
+export type { Config, DefineConfigArgs, DefineConfigReturn };

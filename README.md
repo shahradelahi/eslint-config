@@ -15,7 +15,7 @@ pnpm i -D @shahrad/eslint-config
 import { defineConfig } from '@shahrad/eslint-config';
 
 export default defineConfig(
-  { ignores: ['dist/**'] },
+  { ignores: ['dist/**'] }
   // more configs
 );
 ```
